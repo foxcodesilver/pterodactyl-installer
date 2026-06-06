@@ -54,15 +54,53 @@ _\* Indicates an operating system and release that previously was supported by t
 
 ## Using the installation scripts
 
-To use the installation scripts, simply run this command as root. The script will ask you whether you would like to install just the panel, just Wings or both.
+> **This is a security-hardened private fork.** The original one-liner (`curl | bash`) has been replaced with a local-clone workflow so the scripts are never fetched and executed blindly from the internet. See the [Deploying on your VPS](#deploying-on-your-vps) section below.
+
+Here is a [YouTube video](https://www.youtube.com/watch?v=E8UJhyUFoHM) that illustrates the original installation process.
+
+## Deploying on your VPS
+
+### First-time setup
+
+SSH into your VPS as root and clone your private repo:
 
 ```bash
-bash <(curl -s https://pterodactyl-installer.se)
+git clone https://github.com/foxcodesilver/pterodactyl-installer.git
+cd pterodactyl-installer
+sudo bash install.sh
 ```
 
-_Note: On some systems, it's required to be already logged in as root before executing the one-line command (where `sudo` is in front of the command does not work)._
+The script will present the same interactive menu as before (panel, wings, or both). Because `LOCAL_REPO` is set automatically, **all scripts and config files are read from disk** — nothing is downloaded and piped into bash at runtime.
 
-Here is a [YouTube video](https://www.youtube.com/watch?v=E8UJhyUFoHM) that illustrates the installation process.
+### Updating after you push changes
+
+If you fix or update scripts on your PC and push them, pull on the VPS before re-running:
+
+```bash
+cd pterodactyl-installer
+git pull
+sudo bash install.sh
+```
+
+### Authenticating with a private repo
+
+Since the repo is private, `git clone` will ask for credentials. Use a **Personal Access Token (PAT)** instead of your password:
+
+1. Go to **GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)**
+2. Click **Generate new token**, give it a name (e.g. `vps-deploy`), set an expiry, and tick the **`repo`** scope
+3. Copy the token — GitHub only shows it once
+
+When prompted by `git clone`, enter:
+- **Username:** `foxcodesilver`
+- **Password:** *(paste your token)*
+
+Or embed the token directly in the URL to avoid the prompt:
+
+```bash
+git clone https://foxcodesilver:<YOUR_TOKEN>@github.com/foxcodesilver/pterodactyl-installer.git
+```
+
+> **Keep your token safe.** Do not commit it into any file or share it. You can revoke and regenerate it at any time from GitHub Settings.
 
 ## Firewall setup
 
